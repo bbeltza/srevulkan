@@ -33,7 +33,8 @@ void srevk_begin(void* _inst, const float clear[4])
     
     const srevk_framedata* imgdata = &inst->vkswapchain.data[inst->cur_frameindex];
 
-    SREVK_CALLV(inst->devfuncs.vkResetCommandPool(inst->vkdevice, inst->cur_fif->vkcmdpool, 0));
+
+    //SREVK_CALLV(inst->devfuncs.vkResetCommandPool(inst->vkdevice, inst->cur_fif->vkcmdpool, 0));
     SREVK_CALLV(inst->devfuncs.vkBeginCommandBuffer(inst->cur_fif->vkcmdbuffer, &begininfo));
 
     {

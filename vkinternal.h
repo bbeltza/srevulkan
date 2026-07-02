@@ -61,7 +61,7 @@ struct srevk_DeviceFunctions
     SREVK_DEFFUNC(vkBeginCommandBuffer);
     SREVK_DEFFUNC(vkEndCommandBuffer);
     //SREVK_DEFFUNC(vkResetCommandBuffer);
-    SREVK_DEFFUNC(vkResetCommandPool);
+    //SREVK_DEFFUNC(vkResetCommandPool);
     SREVK_DEFFUNC(vkQueueSubmit);
     SREVK_DEFFUNC(vkQueuePresentKHR);
     SREVK_DEFFUNC(vkAcquireNextImageKHR);
@@ -169,7 +169,6 @@ typedef struct srevk_FIFdata
     VkSemaphore vkimgsemaphore;
     VkSemaphore vktransfersemaphore;
 
-    VkCommandPool vkcmdpool;
     VkCommandBuffer vkcmdbuffer;
     VkCommandBuffer vkcmdtransferbuffer;
 
@@ -234,6 +233,8 @@ typedef struct srevk_Instance
         };
         VkPipeline vkallpipelines[SRE_NUM_BLENDMODES + SREVK_PRIMCOUNT*SRE_NUM_BLENDMODES];
     };
+
+    VkCommandPool vkcmdpool;
 
     srevk_FIFdata framesinflight[SREVK_FRAMES_IN_FLIGHT];
     srevk_Swapchain vkswapchain; // All swapchain info, cache create info, which also stores the current swapchain

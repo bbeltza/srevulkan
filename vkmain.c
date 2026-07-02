@@ -873,21 +873,21 @@ static int srevk_main(const struct sre_RenderVFT** vft, void* _inst, SDL_Window*
     SREVK_DEVI_LOADPROC(inst->vkdevice, vkCreateCommandPool);
     SREVK_DEVI_LOADPROC(inst->vkdevice, vkAllocateCommandBuffers);
     SREVK_DEVI_LOADPROC(inst->vkdevice, vkCreateFence);
+    VkCommandPoolCreateInfo cmdpoolcreateinfo = {
+        .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+        .flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT | VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
+        .queueFamilyIndex = inst->queuefamily
+    };
+        
+    SREVK_CALLMAIN(PvkCreateCommandPool(inst->vkdevice, &cmdpoolcreateinfo, NULL, &inst->vkcmdpool));
+
     for (uint32_t i = 0; i < SREVK_FRAMES_IN_FLIGHT; i++)
     {
         srevk_FIFdata* const fif = &inst->framesinflight[i];
-        
-        VkCommandPoolCreateInfo cmdpoolcreateinfo = {
-            .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
-            .flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT,
-            .queueFamilyIndex = inst->queuefamily
-        };
-        
-        SREVK_CALLMAIN(PvkCreateCommandPool(inst->vkdevice, &cmdpoolcreateinfo, NULL, &fif->vkcmdpool));
 
         VkCommandBufferAllocateInfo allocateinfo = {
             .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
-            .commandPool = fif->vkcmdpool,
+            .commandPool = inst->vkcmdpool,
             .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
             .commandBufferCount = 2
         };
@@ -971,7 +971,6 @@ static void vk_destructor(void* _inst)
         
         assert(fif->destroy_queue.size == 0);
 
-        PvkDestroyCommandPool(inst->vkdevice, fif->vkcmdpool, NULL);
         PvkDestroyFence(inst->vkdevice, fif->vkfence, NULL);
         inst->devfuncs.vkDestroySemaphore(inst->vkdevice, fif->vkimgsemaphore, NULL);
         inst->devfuncs.vkDestroySemaphore(inst->vkdevice, fif->vktransfersemaphore, NULL);
@@ -979,6 +978,7 @@ static void vk_destructor(void* _inst)
         inst->devfuncs.vkFreeMemory(inst->vkdevice, fif->draw_buffer.vkmemory, NULL);
     }
 
+    PvkDestroyCommandPool(inst->vkdevice, inst->vkcmdpool, NULL);
     PvkDestroyRenderPass(inst->vkdevice, inst->vkrenderpass, NULL);
     PvkDestroySampler(inst->vkdevice, inst->vkdefaultsampler, NULL);
     PvkDestroyPipelineLayout(inst->vkdevice, inst->vkpipelinelayout, NULL);
@@ -1025,7 +1025,7 @@ static void vk_loadprocs(srevk_Instance* inst)
     SREVK_LOADPROCINIT(vkBeginCommandBuffer);
     SREVK_LOADPROCINIT(vkEndCommandBuffer);
     //SREVK_LOADPROCINIT(vkResetCommandBuffer);
-    SREVK_LOADPROCINIT(vkResetCommandPool);
+    //SREVK_LOADPROCINIT(vkResetCommandPool);
     SREVK_LOADPROCINIT(vkQueueSubmit);
     SREVK_LOADPROCINIT(vkQueuePresentKHR);
 
