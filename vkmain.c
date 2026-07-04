@@ -783,11 +783,11 @@ static int srevk_main(const struct sre_RenderVFT** vft, void* _inst, SDL_Window*
 
             if (presentmodes[i] == VK_PRESENT_MODE_MAILBOX_KHR) {
                 inst->novsyncpresentmode = VK_PRESENT_MODE_MAILBOX_KHR;
-                break;
+                continue;
             }
             if (inst->novsyncpresentmode == VK_PRESENT_MODE_FIFO_KHR && presentmodes[i] == VK_PRESENT_MODE_FIFO_RELAXED_KHR) {
                 inst->novsyncpresentmode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
-                break;
+                continue;
             }
         }
     }
