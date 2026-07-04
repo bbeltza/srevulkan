@@ -157,7 +157,7 @@ static bool vk_reset_swapchain(srevk_Instance* inst)
     VkSurfaceCapabilitiesKHR surfacecaps;
     SREVK_CALLF(inst->instfuncs.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(inst->vkadapter, inst->vksurface, &surfacecaps));
     
-    for (size_t i = 0; i < inst->vkswapchain.info.minImageCount; i++) {
+    for (size_t i = 0; i < inst->vkswapchain.size; i++) {
         srevk_framedata* data = &inst->vkswapchain.data[i];
         inst->devfuncs.vkDestroyFramebuffer(inst->vkdevice, data->vkframebuffer, NULL);
         inst->devfuncs.vkDestroyImageView(inst->vkdevice, data->vkimgview, NULL);
@@ -170,7 +170,7 @@ static bool vk_reset_swapchain(srevk_Instance* inst)
     uint32_t surfaceimgcount = ut_clamp(preferred_imgcount, surfacecaps.minImageCount, surfacecaps.maxImageCount);
 
     
-    inst->vkswapchain.info.presentMode = inst->requestvsync ? inst->vsyncpresentmode : VK_PRESENT_MODE_IMMEDIATE_KHR;
+    inst->vkswapchain.info.presentMode = inst->requestvsync ? VK_PRESENT_MODE_FIFO_KHR : inst->novsyncpresentmode;
     if (inst->vkswapchain.info.minImageCount != surfaceimgcount) {    
         //sre_log("%u [ %u - %u ]", surfaceimgcount, surfacecaps.minImageCount, surfacecaps.maxImageCount);
         inst->vkswapchain.info.minImageCount = surfaceimgcount;

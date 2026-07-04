@@ -191,7 +191,7 @@ typedef struct srevk_Instance
     SREVK_DEFFUNC(vkGetDeviceProcAddr);
 
     uint32_t queuefamily;
-    uint16_t vsyncpresentmode;
+    uint16_t novsyncpresentmode;
     bool updateswapchain;
     bool requestvsync;
 

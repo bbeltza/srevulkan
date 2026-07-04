@@ -771,17 +771,22 @@ static int srevk_main(const struct sre_RenderVFT** vft, void* _inst, SDL_Window*
         ut_dynsalloc(VkPresentModeKHR, presentmodes, presentmodecount);
         SREVK_CALLMAIN(PvkGetPhysicalDeviceSurfacePresentModesKHR(inst->vkadapter, inst->vksurface, &presentmodecount, presentmodes));
 
-        // Search for either VK_PRESENT_MODE_MAILBOX_KHR, or VK_PRESENT_MODE_FIFO_KHR, or just fallback to VK_PRESENT_MODE_FIFO_KHR
-            // by default. FIFO_KHR is garanteed to be supported.
-        inst->vsyncpresentmode = VK_PRESENT_MODE_FIFO_KHR;
+        // VK_PRESENT_MODE_IMMEDIATE_KHR is apparently not garanteed to be supported, so for non-vsync oresent modes, search for either
+            //  VK_PRESENT_MODE_IMMEDIATE_KHR, then VK_PRESENT_MAILBOX_KHR, or VK_PRESENT_MODE_FIFO_RELAXED_KHR.
+        // FIFO_KHR is garanteed to be supported though. So use that if we ever request for vsync.
+        inst->novsyncpresentmode = VK_PRESENT_MODE_FIFO_KHR;
         for (uint32_t i = 0; i < presentmodecount; i++) {
-            if (presentmodes[i] == VK_PRESENT_MODE_FIFO_RELAXED_KHR) {
-                inst->vsyncpresentmode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
-                continue;
+            if (presentmodes[i] == VK_PRESENT_MODE_IMMEDIATE_KHR) {
+                inst->novsyncpresentmode = VK_PRESENT_MODE_IMMEDIATE_KHR;
+                break;
             }
 
             if (presentmodes[i] == VK_PRESENT_MODE_MAILBOX_KHR) {
-                inst->vsyncpresentmode = VK_PRESENT_MODE_MAILBOX_KHR;
+                inst->novsyncpresentmode = VK_PRESENT_MODE_MAILBOX_KHR;
+                break;
+            }
+            if (inst->novsyncpresentmode == VK_PRESENT_MODE_FIFO_KHR && presentmodes[i] == VK_PRESENT_MODE_FIFO_RELAXED_KHR) {
+                inst->novsyncpresentmode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
                 break;
             }
         }

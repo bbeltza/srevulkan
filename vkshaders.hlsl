@@ -86,7 +86,7 @@ PSinput D1main(D1input input, uint vid: SV_VertexID)
 PSinput D2main(D2input input)
 {
     float4 vert = float4(input.position, 0, 1);
-    vert.xy = floor(vert.xy * VIEWPORT[2][2] + float4(CAMERA, 0, 0));
+    vert.xy = (vert.xy * VIEWPORT[2][2] + float4(CAMERA, 0, 0));
     vert.w = 1;
     vert = mul(VIEWPORT, vert);
 
